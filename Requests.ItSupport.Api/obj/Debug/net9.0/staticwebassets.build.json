@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "6AWG7V8ObvXgFBqVnW/eJWjPjtxghe1RM9sw2JwvsTg=",
+  "Source": "Requests.ItSupport.Api",
+  "BasePath": "_content/Requests.ItSupport.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

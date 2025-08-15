@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Version="1.0.287.191" ReportInfo.Created="02/21/2013 15:51:04" ReportInfo.Modified="04/02/2025 14:34:12" ReportInfo.CreatorVersion="2023.2.29.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;		
+						 
+namespace FastReport			// Изменять нельзя т.к., при попытке вызова Show возникает ошибка.
+{
+	public class ReportScript
+	{
+		private void rtTitle_BeforePrint(object sender, EventArgs e)
+		{				
+	    }
+
+        private void Data1_BeforePrint(object sender, EventArgs e)
+        {
+      
+        }
+	}
+}
+</ScriptText>
+  <Styles>
+    <Style Name="Стиль1" Fill.Color="192, 222, 185" Font="Arial, 10pt" ApplyBorder="false" ApplyTextFill="false" ApplyFont="false"/>
+  </Styles>
+  <Dictionary>
+    <BusinessObjectDataSource Name="request" ReferenceName="request" DataType="System.Int32" Enabled="true">
+      <Column Name="Number" DataType="System.Int32"/>
+      <Column Name="RequestDate" DataType="System.DateTime"/>
+      <Column Name="AuthorName" DataType="System.String"/>
+      <Column Name="AuthorPhone" DataType="System.String"/>
+      <Column Name="RequesterName" DataType="System.String"/>
+      <Column Name="RequesterPosition" DataType="System.String"/>
+      <Column Name="RequesterDepartment" DataType="System.String"/>
+      <Column Name="AuthorEqualsRequester" DataType="System.Boolean"/>
+      <Column Name="DocumentRecipient" DataType="System.String"/>
+      <Column Name="Description" DataType="System.String"/>
+    </BusinessObjectDataSource>
+    <BusinessObjectDataSource Name="stages" ReferenceName="stages" DataType="System.Int32" Enabled="true">
+      <Column Name="StageName" DataType="System.String"/>
+      <Column Name="ApproverName" DataType="System.String"/>
+      <Column Name="StateName" DataType="System.String"/>
+      <Column Name="StateId" DataType="System.Int32"/>
+      <Column Name="Order" DataType="System.Int32"/>
+    </BusinessObjectDataSource>
+    <Relation Name="Table3_Table" ParentDataSource="null" ChildDataSource="null" ParentColumns="СтатьяВторойУровень" ChildColumns="СтатьяВторойУровень" Enabled="true"/>
+  </Dictionary>
+  <ReportPage Name="pPage" RawPaperSize="9" Watermark.Font="Arial, 60pt" FirstPageSource="15">
+    <ReportTitleBand Name="rtTitle" Width="718.2" Height="526.75" CanGrow="true" BeforePrintEvent="rtTitle_BeforePrint">
+      <TextObject Name="Text6" Top="274.05" Width="718" Height="35.35" Fill.Color="White" Text="Уважаемые коллеги!" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 14pt, style=Bold"/>
+      <PictureObject Name="pMainKrost" Width="170.86" Height="52.92"/>
+      <TextObject Name="Text7" Left="-0.35" Top="51.25" Width="281.1" Height="73.15" Fill.Color="White" Text="Департамент по информации&#13;&#10;ЗАЯВКА ДЛЯ ДпИ&#13;&#10;&lt;u&gt;[FormatDateTime([request.RequestDate],&quot;dd.MM.yyyy&quot;)]г. № [request.Number]&lt;/u&gt;" HorzAlign="Center" Font="Times New Roman, 14pt, style=Bold" TextRenderType="HtmlTags">
+        <Formats>
+          <GeneralFormat/>
+          <GeneralFormat/>
+        </Formats>
+      </TextObject>
+      <TextObject Name="Text8" Left="434.35" Top="51.25" Width="281.1" Height="177.1" Fill.Color="White" Text="[request.DocumentRecipient]" Font="Times New Roman, 14pt, style=Bold"/>
+      <TextObject Name="Text9" Top="321.3" Width="718" Height="54.25" Fill.Color="White" CanGrow="true" Text="[request.Description]" HorzAlign="Justify" Font="Times New Roman, 14pt" FirstTabOffset="37.8" TextRenderType="HtmlTags" ParagraphFormat.FirstLineIndent="37.8"/>
+      <TextObject Name="Text10" Left="-0.35" Top="410.35" Width="328.35" Height="44.8" Fill.Color="White" GrowToBottom="true" Text="[request.RequesterPosition] [request.RequesterDepartment]" Font="Times New Roman, 14pt, style=Bold" TextRenderType="HtmlTags">
+        <Formats>
+          <GeneralFormat/>
+          <GeneralFormat/>
+          <GeneralFormat/>
+        </Formats>
+      </TextObject>
+      <TextObject Name="Text11" Left="462.7" Top="410.35" Width="252.75" Height="44.8" Fill.Color="White" GrowToBottom="true" Text="[request.RequesterName]" HorzAlign="Right" Font="Times New Roman, 14pt, style=Bold" TextRenderType="HtmlTags"/>
+      <TextObject Name="Text12" Left="-0.38" Top="486.11" Width="135.9" Height="25.9" Fill.Color="White" GrowToBottom="true" Text="Согласовано:" Format="Date" Format.Format="dd.MM.yyyy" Font="Times New Roman, 14pt, style=Bold" TextRenderType="HtmlTags"/>
+      <ShapeObject Name="Shape1" Left="330.75" Top="415.8" Width="103.95" Height="18.9" VisibleExpression="[request.AuthorEqualsRequester]" Border.ShadowColor="" Border.Color="" Fill.Color="192, 222, 185" Shape="RoundRectangle" Curve="2"/>
+      <CheckBoxObject Name="CheckBox1" Left="336.42" Top="418.82" Width="11.34" Height="11.34" VisibleExpression="[request.AuthorEqualsRequester]" UncheckedSymbol="Cross" CheckWidthRatio="1.5"/>
+      <TextObject Name="Text647" Left="347" Top="415.8" Width="94.5" Height="18.9" VisibleExpression="[request.AuthorEqualsRequester]" Text="Согласовано" VertAlign="Center" Font="Arial, 8pt, style=Bold"/>
+    </ReportTitleBand>
+    <DataBand Name="Data1" Top="530.75" Width="718.2" Height="73.15" BeforePrintEvent="Data1_BeforePrint" DataSource="stages">
+      <TextObject Name="Text13" Left="318.3" Top="28.35" Width="151" Height="16.45" Fill.Color="White" CanGrow="true" Text="(подпись руководителя)" HorzAlign="Center" Font="Times New Roman, 10pt"/>
+      <TextObject Name="Text14" Left="469.5" Top="28.35" Width="236.05" Height="16.45" Fill.Color="White" CanGrow="true" Text="(Фамилия И. О. [stages.StageName])" HorzAlign="Center" Font="Times New Roman, 10pt"/>
+      <TextObject Name="Text645" Left="463.05" Width="243.81" Height="20.79" Fill.Color="White" CanBreak="false" Text="[stages.ApproverName]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+      <ShapeObject Name="shЗаявСогл" Left="330.75" Width="103.95" Height="18.9" VisibleExpression="[stages.StateId]==2" Border.ShadowColor="" Border.Color="" Fill.Color="192, 222, 185" Shape="RoundRectangle" Curve="2"/>
+      <ShapeObject Name="shЗаявОткл" Left="330.75" Width="94.5" Height="18.9" VisibleExpression="[stages.StateId]==3" Border.ShadowColor="" Border.Color="" Fill.Color="235, 177, 173" Shape="RoundRectangle" Curve="2"/>
+      <CheckBoxObject Name="chboxЗаяв" Left="336.42" Top="3.02" Width="11.34" Height="11.34" VisibleExpression="[stages.StateId]==2" UncheckedSymbol="Cross" CheckWidthRatio="1.5"/>
+      <TextObject Name="Text646" Left="321.3" Top="9.45" Width="415.8" Height="18.9" Text="_________________ / _________________________________" Font="Arial, 10pt"/>
+      <TextObject Name="txtЗаявСогл" Left="347" Width="94.5" Height="18.9" Text="[stages.StateName]" VertAlign="Center" Font="Arial, 8pt, style=Bold"/>
+    </DataBand>
+    <PageFooterBand Name="PageFooter1" Top="607.9" Width="718.2" Height="34.02">
+      <TextObject Name="Text3" Top="3.78" Width="415.8" Height="30.24" GrowToBottom="true" Text="Исп.: [request.AuthorName]&#13;&#10;тел.: [request.AuthorPhone]" Font="Times New Roman, 8pt">
+        <Formats>
+          <GeneralFormat/>
+          <GeneralFormat/>
+        </Formats>
+      </TextObject>
+    </PageFooterBand>
+  </ReportPage>
+</Report>

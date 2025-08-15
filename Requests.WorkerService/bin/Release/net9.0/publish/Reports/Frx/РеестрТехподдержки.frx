@@ -1,0 +1,253 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Version="1.0.109.13" ReportInfo.Created="02/21/2013 15:51:04" ReportInfo.Modified="04/03/2025 17:59:33" ReportInfo.CreatorVersion="2023.2.29.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;	
+using System.Text;
+using System.Text.RegularExpressions;
+
+						 
+namespace FastReport			// Изменять нельзя т.к., при попытке вызова Show возникает ошибка.
+{
+	public class ReportScript
+	{
+		public string Модуль		= &quot;&quot;;
+		public string Телефон		= &quot;&quot;;
+		public string Блок			= &quot;&quot;;
+		public string Подразделение = &quot;&quot;;
+		public string ФамилияИО		= &quot;&quot;;
+    private int AbsRowNum = 1;
+    public int Num = 0;
+    private int RowNum = 1;
+    int _reportId;
+    public static bool customerUnknown;
+
+    private void AbsRowNum_AfterPrint(object sender, EventArgs e)
+    {
+      AbsRowNum++;
+    }
+
+		private void rtTitle_BeforePrint(object sender, EventArgs e)
+    {
+      poKROST.Visible = true;
+      
+      switch (Convert.ToInt32(DateTime.Now.Month))
+      {
+        case 1:  cYan.FillColor = Color.LightGray; break;
+        case 2:  cFeb.FillColor = Color.LightGray; break;
+        case 3:  cMar.FillColor = Color.LightGray; break;
+        case 4:  cApr.FillColor = Color.LightGray; break;
+        case 5:  cMay.FillColor = Color.LightGray; break;
+        case 6:  cJun.FillColor = Color.LightGray; break;
+        case 7:  cJul.FillColor = Color.LightGray; break;
+        case 8:  cAug.FillColor = Color.LightGray; break;
+        case 9:  cSep.FillColor = Color.LightGray; break;
+        case 10: cOct.FillColor = Color.LightGray; break;
+        case 11: cNov.FillColor = Color.LightGray; break;
+        case 12: cDec.FillColor = Color.LightGray; break;
+      }
+    }  
+
+    private void Cell1290_AfterPrint(object sender, EventArgs e)
+    {
+      RowNum++;
+    }
+
+    private void Data2_BeforePrint(object sender, EventArgs e)
+    {
+    }
+	}  
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="requests" ReferenceName="requests" DataType="System.Int32" Enabled="true">
+      <Column Name="Number" DataType="System.Nullable`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"/>
+      <Column Name="RequestDate" DataType="System.Nullable`1[[System.DateTime, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"/>
+      <Column Name="RequesterDepartment" DataType="System.String"/>
+      <Column Name="RequesterName" DataType="System.String"/>
+      <Column Name="ExecutorName" DataType="System.String"/>
+      <Column Name="Subject" DataType="System.String"/>
+      <Column Name="Description" DataType="System.String"/>
+      <Column Name="CompletedAt" DataType="System.Nullable`1[[System.DateTime, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"/>
+      <Column Name="ServiceShortName" DataType="System.String"/>
+    </BusinessObjectDataSource>
+    <BusinessObjectDataSource Name="userInfo" ReferenceName="userInfo" DataType="System.Int32" Enabled="true">
+      <Column Name="PhoneNumber" DataType="System.String" PropName="Телефон_местный"/>
+      <Column Name="FullName" DataType="System.String" PropName="Фамилия_И_О"/>
+      <Column Name="StructureCode" DataType="System.String" PropName="Структура_код"/>
+    </BusinessObjectDataSource>
+    <Relation Name="Table3454_Table" ParentDataSource="null" ChildDataSource="null" ParentColumns="СтатьяВторойУровень" ChildColumns="СтатьяВторойУровень" Enabled="true"/>
+    <Parameter Name="PeriodStart" DataType="System.DateTime" Expression="ToDateTime(&quot;2024-06-01&quot;)"/>
+    <Parameter Name="PeriodEnd" DataType="System.DateTime" Expression="ToDateTime(&quot;2024-07-23&quot;)"/>
+    <Total Name="TotalQty" TotalType="Count" Evaluator="Data2"/>
+    <Total Name="TotalDays" TotalType="CountDistinct" Expression="FormatDateTime([requests.RequestDate], &quot;dd-MM-yy&quot;)" Evaluator="Data2"/>
+    <Total Name="TotalDepartments" TotalType="CountDistinct" Expression="[requests.RequesterDepartment]" Evaluator="Data2"/>
+    <Total Name="TotalRequesters" TotalType="CountDistinct" Expression="[requests.RequesterName]" Evaluator="Data2"/>
+  </Dictionary>
+  <ReportPage Name="pMainPage" Landscape="true" PaperWidth="420.1" PaperHeight="296.9" RawPaperSize="8" TopMargin="5" Watermark.Font="Arial, 60pt" FirstPageSource="15">
+    <ReportTitleBand Name="rtTitle" Width="1512.38" Height="111.62" PrintOn="FirstPage" BeforePrintEvent="rtTitle_BeforePrint">
+      <TextObject Name="lbCaption" Left="3.35" Top="77.05" Width="1498.5" Height="28.35" Fill.Color="White" Text="Реестр заявок Техподдержки" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 16pt"/>
+      <TableObject Name="Table3" Left="1020.6" Top="0.89" Width="226.8" Height="52.92">
+        <TableColumn Name="Column15" Width="37.8"/>
+        <TableColumn Name="Column13" MaxWidth="37.8" Width="37.8"/>
+        <TableColumn Name="Column14" MaxWidth="37.8" Width="37.8"/>
+        <TableColumn Name="Column16" Width="37.8"/>
+        <TableColumn Name="Column17" Width="37.8"/>
+        <TableColumn Name="Column18" Width="37.8"/>
+        <TableRow Name="Row18" Height="26.46">
+          <TableCell Name="cYan" Border.Lines="All" Border.LeftLine.Color="Red" Border.LeftLine.Width="3" Border.TopLine.Color="Red" Border.TopLine.Width="3" Border.RightLine.Color="DarkGray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="янв" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cFeb" Border.Lines="Left, Right, Top" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Red" Border.TopLine.Width="3" Border.RightLine.Color="DarkGray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="фев" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cMar" Border.Lines="Left, Right, Top" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Red" Border.TopLine.Width="3" Border.RightLine.Color="DarkGray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="мар" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cApr" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Yellow" Border.TopLine.Width="3" Border.RightLine.Color="DarkGray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="апр" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cMay" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Yellow" Border.TopLine.Width="3" Border.RightLine.Color="DarkGray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="май" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cJun" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Yellow" Border.TopLine.Width="3" Border.RightLine.Color="Yellow" Border.RightLine.Width="3" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="июн" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+        </TableRow>
+        <TableRow Name="Row19" Height="26.46">
+          <TableCell Name="cJul" Border.Lines="All" Border.LeftLine.Color="0, 192, 0" Border.LeftLine.Width="3" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="0, 192, 0" Border.BottomLine.Width="3" Text="июл" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cAug" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="0, 192, 0" Border.BottomLine.Width="3" Text="авг" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cSep" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="0, 192, 0" Border.BottomLine.Width="3" Text="сен" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cOct" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Blue" Border.BottomLine.Width="3" Text="окт" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cNov" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Blue" Border.BottomLine.Width="3" Text="ноя" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="cDec" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Blue" Border.RightLine.Width="3" Border.BottomLine.Color="Blue" Border.BottomLine.Width="3" Text="дек" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+        </TableRow>
+      </TableObject>
+      <TableObject Name="Table2" Left="1284.75" Width="226.8" Height="52.92">
+        <TableColumn Name="Column19" Width="75.6"/>
+        <TableColumn Name="Column20" Width="75.6"/>
+        <TableColumn Name="Column21" Width="75.6"/>
+        <TableRow Name="Row20" Height="26.46">
+          <TableCell Name="Cell77" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="Заявки ДПИ" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="Cell78" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[Date]" Format="Date" Format.Format="dd.MM.yyyy" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="Cell79" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[userInfo.StructureCode]" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+        </TableRow>
+        <TableRow Name="Row21" Height="26.46">
+          <TableCell Name="Cell82" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[Report.ReportInfo.Modified]" Format="Date" Format.Format="dd.MM.yy" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="Cell83" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[userInfo.PhoneNumber]" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+          <TableCell Name="Cell84" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[userInfo.FullName]" AutoShrink="FontSize" AutoShrinkMinSize="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 8pt"/>
+        </TableRow>
+      </TableObject>
+      <TextObject Name="tPeriod" Left="404.8" Width="236.25" Height="52.92" Border.ShadowColor="Gray" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="Реестр заявок" Padding="-2, 0, -2, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 14pt, style=Bold"/>
+      <TextObject Name="Text5" Left="206.35" Width="132.3" Height="52.92" Border.ShadowColor="Gray" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Fill.Color="255, 255, 192" Text="ДПИ" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 14pt, style=Bold"/>
+      <PictureObject Name="poKROST" Width="170.86" Height="52.92"/>
+      <TextObject Name="toПериод" Left="718.2" Width="236.25" Height="52.92" Border.ShadowColor="Gray" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" Text="[FormatDateTime([PeriodStart],&quot;dd.MM.yyyy&quot;)] - [FormatDateTime([PeriodEnd],&quot;dd.MM.yyyy&quot;)]" Padding="-2, 0, -2, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 14pt, style=Bold"/>
+    </ReportTitleBand>
+    <PageHeaderBand Name="phHeader" Top="114.29" Width="1512.38" Height="56.7">
+      <TableObject Name="Table5" Width="1513.89" Height="56.7">
+        <TableColumn Name="Column582" Width="26.46"/>
+        <TableColumn Name="Column583" Width="26.46"/>
+        <TableColumn Name="Column584" Width="54.81"/>
+        <TableColumn Name="Column585" Width="90.72"/>
+        <TableColumn Name="Column586" Width="102.06"/>
+        <TableColumn Name="Column590" Width="122.85"/>
+        <TableColumn Name="Column588" Width="94.5"/>
+        <TableColumn Name="Column614" MaxWidth="189" Width="189"/>
+        <TableColumn Name="Column587" MaxWidth="582.12" Width="582.12"/>
+        <TableColumn Name="Column589" Width="134.19"/>
+        <TableColumn Name="Column601" Width="90.72"/>
+        <TableRow Name="Row108" MinHeight="18.9">
+          <TableCell Name="Cell1637" Border.Lines="All" Border.Color="Gray" Border.Width="0.25" AfterDataEvent="AbsRowNum_AfterPrint" Text="1" Padding="-1, 1, -1, 1" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1638" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="2" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1639" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="3" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1640" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="4" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1641" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="5" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1723" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="6" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1643" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="7" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1761" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="8" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1642" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="9" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1644" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="10" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1746" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="11" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+        </TableRow>
+        <TableRow Name="Row109" MinHeight="37.8" Height="37.8">
+          <TableCell Name="Cell1663" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="2" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1664" Border.Lines="Left, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="№&#13;&#10;п/п" Padding="0, 1, 0, 1" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1665" Border.Lines="Left, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="№&#13;&#10;заявки" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1666" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Дата" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1667" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Подразделение&#13;&#10;заявителя" Padding="0, 1, 0, 1" Format="Time" Format.Format="HH:mm" AutoShrink="FontWidth" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1724" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Заявитель" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1669" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Сервис" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1762" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Text="Тема" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1668" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Комментарий к заявке" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1670" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Назначен&#13;&#10;сотрудник" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 11pt"/>
+          <TableCell Name="Cell1747" Border.Lines="Left, Right, Bottom" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Gray" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Gray" Border.BottomLine.Width="0.25" Fill.Color="White" Text="Дата&#13;&#10;выполнения" Padding="0, 1, 0, 1" Format="Time" Format.Format="HH:mm" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 11pt"/>
+        </TableRow>
+      </TableObject>
+    </PageHeaderBand>
+    <GroupHeaderBand Name="GroupHeader1" Top="173.65" Width="1512.38" Height="26.46" Condition="1">
+      <TableObject Name="Table6" Width="1513.89" Height="26.46">
+        <TableColumn Name="Column604" Width="26.46"/>
+        <TableColumn Name="Column605" Width="26.46"/>
+        <TableColumn Name="Column606" Width="54.81"/>
+        <TableColumn Name="Column607" Width="90.72"/>
+        <TableColumn Name="Column608" Width="102.06"/>
+        <TableColumn Name="Column609" Width="122.85"/>
+        <TableColumn Name="Column611" Width="94.5"/>
+        <TableColumn Name="Column615" MaxWidth="189" Width="189"/>
+        <TableColumn Name="Column610" MaxWidth="582.12" Width="582.12"/>
+        <TableColumn Name="Column612" Width="134.19"/>
+        <TableColumn Name="Column613" Width="90.72"/>
+        <TableRow Name="Row114" MinHeight="26.46" MaxHeight="189" Height="26.46" AutoSize="true">
+          <TableCell Name="Cell1751" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="3" Padding="-1, 1, -1, 1" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+          <TableCell Name="Cell1752" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Padding="-1, 1, -1, 1" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+          <TableCell Name="Cell1753" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="Итого" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1754" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="[TotalDays] Е" ProcessAt="DataFinished" HorzAlign="Right" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1755" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="[TotalDepartments] ПОДР" HideZeros="true" ProcessAt="DataFinished" HorzAlign="Right" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1756" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="[TotalRequesters] СОТР" ProcessAt="DataFinished" HorzAlign="Right" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1758" Border.Lines="All" Border.Color="Silver" Border.Width="0.25" Fill.Color="255, 255, 230" HideZeros="true" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+          <TableCell Name="Cell1763" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="&lt;[ToDecimal([TotalQty]/IIf([TotalDays]==0,1,[TotalDays])).ToString(&quot;#,0&quot;)]&gt; заявок в день" ProcessAt="DataFinished" HorzAlign="Right" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1757" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="[TotalQty] заявок" HideZeros="true" ProcessAt="ReportFinished" HorzAlign="Right" VertAlign="Center" Font="Times New Roman, 12pt, style=Bold"/>
+          <TableCell Name="Cell1759" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Padding="2, 1, 0, 1" HideZeros="true" VertAlign="Center" Font="Times New Roman, 12pt"/>
+          <TableCell Name="Cell1760" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" HideZeros="true" Format="Custom" Format.Format="dd.MM.yyyy HH:mm" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+        </TableRow>
+      </TableObject>
+      <DataBand Name="Data2" Top="202.78" Width="1512.38" Height="26.46" CanGrow="true" BeforePrintEvent="Data2_BeforePrint" DataSource="requests">
+        <TableObject Name="Table5" Width="1513.89" Height="26.46">
+          <TableColumn Name="Column501" Width="26.46"/>
+          <TableColumn Name="Column545" Width="26.46"/>
+          <TableColumn Name="Column502" Width="54.81"/>
+          <TableColumn Name="Column503" Width="90.72"/>
+          <TableColumn Name="Column552" Width="102.06"/>
+          <TableColumn Name="Column591" Width="122.85"/>
+          <TableColumn Name="Column554" Width="94.5"/>
+          <TableColumn Name="Column616" MaxWidth="189" Width="189"/>
+          <TableColumn Name="Column553" MaxWidth="582.12" Width="582.12"/>
+          <TableColumn Name="Column555" Width="134.19"/>
+          <TableColumn Name="Column603" Width="90.72"/>
+          <TableRow Name="Row97" MinHeight="26.46" MaxHeight="189" Height="26.46" AutoSize="true">
+            <TableCell Name="Cell1395" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[[Row#]+3]" Padding="-1, 1, -1, 1" AutoShrink="FontWidth" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 11pt"/>
+            <TableCell Name="Cell1512" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[Row#]" Padding="-1, 1, -1, 1" AutoShrink="FontWidth" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 11pt"/>
+            <TableCell Name="Cell1396" Border.Lines="Left, Top, Bottom" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.Number]" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1397" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.RequestDate]" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1529" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.RequesterDepartment]" HideZeros="true" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1727" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Fill.Color="255, 255, 230" Text="[requests.RequesterName]" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1531" Border.Lines="All" Border.Color="Silver" Border.Width="0.25" Text="[requests.ServiceShortName]" HideZeros="true" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1764" Border.Lines="All" Border.Color="Silver" Border.Width="0.25" Text="[requests.Subject]" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1530" Border.Lines="All" Border.LeftLine.Color="Gray" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Silver" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.Description]" HideZeros="true" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1532" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.ExecutorName]" Padding="2, 1, 0, 1" HideZeros="true" VertAlign="Center" Font="Times New Roman, 12pt"/>
+            <TableCell Name="Cell1750" Border.Lines="All" Border.LeftLine.Color="Silver" Border.LeftLine.Width="0.25" Border.TopLine.Color="Silver" Border.TopLine.Width="0.25" Border.RightLine.Color="Gray" Border.RightLine.Width="0.25" Border.BottomLine.Color="Silver" Border.BottomLine.Width="0.25" Text="[requests.CompletedAt]" HideZeros="true" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 12pt"/>
+          </TableRow>
+        </TableObject>
+        <Sort>
+          <Sort Expression="[requests.RequestDate]" Descending="true"/>
+          <Sort Expression="[requests.Number]" Descending="true"/>
+        </Sort>
+      </DataBand>
+      <GroupFooterBand Name="GroupFooter1" Top="231.91" Width="1512.38"/>
+    </GroupHeaderBand>
+    <ReportSummaryBand Name="ReportSummary1" Top="234.57" Width="1512.38" Guides="0"/>
+    <PageFooterBand Name="PageFooter1" Top="237.24" Width="1512.38" Height="18.9">
+      <TextObject Name="Text1" Left="1417.5" Top="1.89" Width="94.5" Height="11.34" Anchor="Bottom, Left" GrowToBottom="true" Text="Стр. [Page#] из [TotalPages#]" HorzAlign="Right" Font="Times New Roman, 8pt"/>
+      <TextObject Name="Text3" Top="1.89" Width="497.95" Height="11.34" Anchor="Bottom, Left" GrowToBottom="true" Text="АСУ «КРОСТ-2015»" Font="Times New Roman, 8pt"/>
+      <TextObject Name="Text4" Left="1275.75" Top="1.89" Width="132.3" Height="11.34" Anchor="Bottom, Left" GrowToBottom="true" Text="[Date]" Format="Date" Format.Format="dd.MM.yyyy HH:mm:ss" Font="Times New Roman, 8pt"/>
+    </PageFooterBand>
+  </ReportPage>
+</Report>
